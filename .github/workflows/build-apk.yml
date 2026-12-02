@@ -1,1 +1,55 @@
+name: Build APK
+'on':
+  push:
+    branches:
+    - main
+    - master
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Rebuild folder structure from flat upload
+      run: "shopt -s nullglob\nfor f in *__*; do\n  p=\"${f//__//}\"\n  mkdir -p \"$(dirname \"$p\")\"\n  mv \"$f\" \"$p\"\ndone\nls -R www overlay | head -50"
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: android-actions/setup-android@v3
+    - name: Install dependencies
+      run: npm ci
+    - name: Create Android project
+      run: 'rm -rf android
 
+        npx cap add android
+
+        cp -r overlay/android/. android/
+
+        npx cap sync android'
+    - name: Signing key (created once, then reused so updates install)
+      run: "if [ ! -f signing/readingroom.keystore ]; then\n  mkdir -p signing\n  keytool -genkeypair -keystore signing/readingroom.keystore -alias readingroom -keyalg RSA -keysize 2048 -validity 10000\
+        \ -storepass readingroom -keypass readingroom -dname \"CN=Reading Room, O=Personal, C=DE\"\n  git config user.name github-actions\n  git config user.email github-actions@users.noreply.github.com\n\
+        \  git add signing/readingroom.keystore\n  git commit -m \"Add app signing key [skip ci]\"\n  git push\nfi\ncp signing/readingroom.keystore android/app/readingroom.keystore"
+    - name: Build APK
+      working-directory: android
+      run: 'chmod +x gradlew
+
+        ./gradlew assembleRelease --no-daemon --stacktrace
+
+        cp app/build/outputs/apk/release/app-release.apk ../ReadingRoom.apk'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ReadingRoom-apk
+        path: ReadingRoom.apk
+    - name: Publish release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v1.0.${{ github.run_number }}
+        name: Reading Room 1.0.${{ github.run_number }}
+        files: ReadingRoom.apk
