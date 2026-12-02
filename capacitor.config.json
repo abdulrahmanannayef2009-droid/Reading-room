@@ -1,0 +1,7 @@
+{
+  "appId": "app.readingroom.reader",
+  "appName": "Reading Room",
+  "webDir": "www",
+  "android": { "backgroundColor": "#171714" },
+  "plugins": { "CapacitorHttp": { "enabled": false } }
+}

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171714">
+<meta name="description" content="A personal library for curious minds. Track books, discover new ones, and keep notes.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>The Reading Room</title>
+<style>
+:root{color-scheme:dark;--bg:#171714;--panel:#22221e;--panel2:#292922;--ink:#f1eddf;--muted:#aaa795;--gold:#c7a96b;--line:#39382f;--green:#9eb69a;--red:#d18e7f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{padding:24px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);background:linear-gradient(120deg,#22221d,#171714)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:auto}
+.brand{font-size:clamp(25px,4vw,36px);letter-spacing:.02em}.brand span{color:var(--gold)}
+.tag{color:var(--muted);font:12px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+main{max-width:1120px;margin:26px auto;padding:0 20px 60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.stat{padding:14px 16px}.stat b{display:block;font:26px Arial,sans-serif;color:var(--gold)}.stat small{color:var(--muted);font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+input,select,textarea{background:#191915;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+#query{flex:1;min-width:190px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:10px 14px;border-radius:9px}
+.btn.primary{background:var(--gold);color:#1d1b15;border-color:var(--gold);font-weight:bold}.btn:hover{border-color:var(--gold)}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:8px;margin:18px 0}
+.tab{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 13px;border-radius:999px}
+.tab.active{background:#393528;color:var(--gold);border-color:#756342}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:24px 0 12px}
+h2{font-size:21px;font-weight:normal;margin:0} .sub{color:var(--muted);font:12px Arial,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.book{display:flex;gap:12px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:145px}
+.cover{width:65px;min-width:65px;height:99px;border-radius:4px;background:linear-gradient(145deg,#66563b,#29251e);display:flex;align-items:center;justify-content:center;color:#e8d8ae;text-align:center;padding:5px;font:10px Arial,sans-serif;box-shadow:3px 4px 8px #0007;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}.bookinfo{min-width:0;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.booktitle{font-size:15px;line-height:1.25;margin:1px 0 4px}.author{color:var(--muted);font:12px/1.4 Arial,sans-serif}.category{color:var(--gold);font:10px Arial,sans-serif;margin-top:7px}
+.bookactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:9px}.mini{font:11px Arial,sans-serif;padding:5px 8px;border:1px solid var(--line);background:#191915;color:var(--ink);border-radius:7px}
+.empty{padding:32px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+#searchResults{margin-top:12px}.result{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--line)}.result:last-child{border:0}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;max-height:90vh;overflow:auto}.dialog h3{margin:0 0 12px;font-weight:normal;font-size:21px}.field{display:grid;gap:5px;margin:11px 0}.field label{font:11px Arial,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+textarea{width:100%;min-height:95px;resize:vertical}.foot{color:var(--muted);font:11px/1.5 Arial,sans-serif;margin-top:26px}
+.reader{position:fixed;inset:0;background:#171714;z-index:20;display:none;flex-direction:column}.reader.show{display:flex}.readerbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#22221e}.readerbar strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:normal}.readerbody{flex:1;min-height:0;position:relative;overflow:auto}.readerbody iframe{width:100%;height:100%;border:0;background:white}.readerbody #epubView{height:100%;width:min(900px,100%);margin:auto;background:#f4efe4;color:#25231e}.readerbody #textView{max-width:760px;margin:0 auto;padding:32px 24px;white-space:pre-wrap;line-height:1.8;font-size:18px;color:#29271f}.readerstatus{padding:7px 14px;color:var(--muted);font:11px Arial,sans-serif;border-top:1px solid var(--line)}.readerbtn{border:1px solid var(--line);background:#292922;color:var(--ink);border-radius:8px;padding:7px 10px}.readerbtn:disabled{opacity:.4}.readerprogress{width:90px;accent-color:var(--gold)}.edition-status{color:var(--muted);font:10px Arial,sans-serif;margin-top:5px}.edition-status.found{color:var(--green)}.edition-status.missing{color:var(--muted)}.sourcepill{display:inline-block;color:var(--green);font:10px Arial,sans-serif;border:1px solid #53634e;border-radius:20px;padding:3px 7px;margin-top:5px}.fileinput{display:none}.readerhelp{padding:24px;text-align:center;color:var(--muted)}
+@media(max-width:600px){.readerbar{gap:5px;padding:8px}.readerbtn{font-size:11px;padding:7px}.readerprogress{width:58px}.readerbar strong{font-size:12px}}
+.hidden{display:none!important}
+.readerfoot{display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#22221e;font:12px Arial,sans-serif;color:var(--muted)}.readerfoot .readerprogress{flex:1;width:auto;min-width:40px}.pagebox{white-space:nowrap}#pageInput{width:62px;padding:5px 6px;text-align:center;font:13px Arial,sans-serif}.rstat{min-width:34px;text-align:right}
+.rpanel{position:absolute;top:0;right:0;bottom:0;width:min(360px,88vw);background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column;z-index:3}.rpanel.show{transform:none}.rpanelhead{display:flex;gap:6px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}.rpanellist{overflow:auto;flex:1}.pitem{display:flex;gap:8px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer}.pitem:hover{background:var(--panel2)}.pitem .pt{flex:1;min-width:0;font-size:14px}.pitem .pm{color:var(--muted);font:11px Arial,sans-serif;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pitem .del{border:0;background:none;color:var(--red);font-size:16px}
+#pdfStage{position:absolute;inset:0;overflow:auto;background:#3a3a33;display:flex;touch-action:pan-y pinch-zoom}#pdfStage canvas{margin:auto;box-shadow:0 2px 10px #000a;background:#fff;display:block}
+#textPage{position:absolute;inset:0;overflow:hidden;background:#f4efe4}#textView{height:100%;column-fill:auto;column-gap:48px;padding:28px 24px!important;max-width:none!important;transition:transform .25s ease}
+.readerbody{touch-action:pan-y}.rbmark{color:var(--gold)}
+@media(max-width:600px){.readerfoot{gap:5px;padding-left:8px;padding-right:8px}#pageInput{width:52px}}
+
+#pdfView{padding:10px 0;background:#3a3a33;min-height:100%}.pdfpage{margin:0 auto 10px;background:#fff;box-shadow:0 2px 8px #0008;position:relative}.pdfpage canvas{display:block;width:100%;height:100%}.pdfpage .pgno{position:absolute;right:6px;bottom:4px;font:10px Arial,sans-serif;color:#999}
+.cands{margin-top:10px;border:1px solid var(--line);border-radius:10px}.cand{display:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line)}.cand:last-child{border:0}.cand .ct{flex:1;min-width:0;font-size:13px;line-height:1.3}.cand .cm{color:var(--muted);font:11px Arial,sans-serif}.fmt{display:inline-block;font:10px Arial,sans-serif;padding:2px 6px;border-radius:5px;background:#393528;color:var(--gold);margin-right:4px}
+.check{display:flex;gap:8px;align-items:center;font:13px Arial,sans-serif;margin:6px 0}
+@media(max-width:600px){header{padding:18px 16px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}main{padding:0 14px 40px;margin-top:18px}.grid{grid-template-columns:1fr 1fr;gap:8px}.book{padding:9px;gap:8px;min-height:138px}.cover{width:49px;min-width:49px;height:78px;font-size:8px}.booktitle{font-size:13px}.author{font-size:11px}.category{font-size:9px}.mini{font-size:10px;padding:5px 6px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="tag">A personal collection of ideas</div><div class="brand">The <span>Reading Room</span></div></div><div class="tag">Read widely. Think independently.</div></div></header>
+<main>
+<div class="stats">
+ <div class="stat"><b id="totalCount">80</b><small>In your library</small></div>
+ <div class="stat"><b id="wantCount">80</b><small>Want to read</small></div>
+ <div class="stat"><b id="readingCount">0</b><small>Reading</small></div>
+ <div class="stat"><b id="doneCount">0</b><small>Finished</small></div>
+</div>
+<div class="sectionhead"><div><h2>Your shelves</h2><div class="sub">Your books, your pace.</div></div><div class="toolbar" style="margin:0"><button class="btn" id="scanBtn" title="Search online archives for every book without a file">⟳ Find readable editions</button><button class="btn" id="settingsBtn" title="Sources &amp; download settings">⚙</button><button class="btn" id="importBook">↑ Import EPUB / PDF</button><button class="btn primary" id="addManual">＋ Add a book</button></div><input class="fileinput" id="filePicker" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf"></div>
+<div class="toolbar">
+ <input id="query" placeholder="Search your library by title or author…" autocomplete="off">
+ <select id="categoryFilter"><option value="">All subjects</option></select>
+ <select id="sort"><option value="title">Title A–Z</option><option value="author">Author A–Z</option><option value="category">Subject</option><option value="added">Recently added</option></select>
+</div>
+<div id="scanStatus" class="sub"></div>
+<div class="tabs" id="tabs">
+ <button class="tab active" data-status="all">All books</button><button class="tab" data-status="want">Want to read</button><button class="tab" data-status="reading">Currently reading</button><button class="tab" data-status="finished">Finished</button>
+</div>
+<div class="sectionhead"><h2 id="shelfTitle">All books</h2><span class="sub" id="shownCount"></span></div>
+<div class="grid" id="bookGrid"></div>
+<div class="sectionhead" style="margin-top:34px"><div><h2>Discover books</h2><div class="sub">Search Open Library, or find free downloadable books on Project Gutenberg and the Internet Archive.</div></div></div>
+<div class="toolbar"><input id="discoverQuery" placeholder="Search title, author or subject…"><button class="btn primary" id="discoverBtn">Search Open Library</button><button class="btn" id="gutenbergBtn">Search Gutenberg</button><button class="btn" id="archiveBtn">Search Internet Archive</button></div>
+<div id="searchMessage" class="sub"></div><div id="searchResults" class="panel hidden"></div>
+<div class="foot">Your collection is stored locally in this browser on this device. Online book search requires an internet connection. Catalogue data is provided by Open Library and Gutendex / Project Gutenberg. Imported files stay on this device. Only read books you have the right to access.</div>
+</main>
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">Book details</h3><div id="modalBody"></div><div class="toolbar"><button class="btn primary" id="saveBook">Save changes</button><button class="btn" id="closeModal">Cancel</button></div></div></div>
+<div class="modal" id="settingsModal"><div class="dialog"><h3>Sources &amp; downloads</h3>
+ <div class="field"><label>Search these archives for readable editions</label>
+  <label class="check"><input type="checkbox" id="sGutenberg"> Project Gutenberg (clean EPUBs)</label>
+  <label class="check"><input type="checkbox" id="sArchive"> Internet Archive (EPUB / PDF of freely downloadable items)</label>
+  <label class="check"><input type="checkbox" id="sPdf"> Accept PDF scans when no EPUB exists</label></div>
+ <div class="field"><label>CORS proxy (optional)</label><input id="sProxy" placeholder="e.g. https://my-proxy.example/?url={url}"><div class="sub">Some sites block in-browser downloads. If a download fails, the app retries through this prefix. Use <code>{url}</code> as placeholder, otherwise the encoded URL is appended.</div></div>
+ <label class="check"><input type="checkbox" id="sPublic"> Fall back to public CORS proxies (corsproxy.io, allorigins, codetabs – small files only)</label>
+ <div class="field"><label>Connection test</label><button class="btn" id="testConn">Run test</button><div id="testOut" class="sub" style="white-space:pre-line"></div></div>
+ <div class="toolbar"><button class="btn primary" id="saveSettings">Save</button><button class="btn" id="closeSettings">Cancel</button><button class="btn" id="rescanAll">Re-check all books</button></div></div></div>
+<div class="reader" id="reader" aria-label="Book reader">
+ <div class="readerbar"><button class="readerbtn" id="readerClose">←</button><strong id="readerTitle">Reading</strong><button class="readerbtn" id="readerSmaller">A−</button><button class="readerbtn" id="readerLarger">A+</button><button class="readerbtn" id="readerHighlight" title="Highlight selection">✎</button><button class="readerbtn" id="readerPanelBtn" title="Bookmarks &amp; contents">☰</button><button class="readerbtn" id="readerBookmark" title="Bookmark this page">☆</button></div>
+ <div class="readerbody" id="readerBody"><div class="readerhelp">Choose a book to begin reading.</div></div>
+ <div class="readerfoot"><button class="readerbtn" id="readerPrev" aria-label="Previous page">‹</button><span class="pagebox">Page <input id="pageInput" type="number" inputmode="numeric" min="1" value="1" aria-label="Go to page"> <span id="pageTotal">/ –</span></span><button class="readerbtn" id="readerNext" aria-label="Next page">›</button><input id="readerProgress" class="readerprogress" type="range" min="0" max="100" value="0" aria-label="Reading progress"><span id="readerStatus" class="rstat">0%</span></div>
+ <div class="rpanel" id="readerPanel"><div class="rpanelhead"><button class="tab active" data-ptab="marks">Bookmarks</button><button class="tab" data-ptab="toc">Contents</button><button class="readerbtn" id="panelClose" style="margin-left:auto">✕</button></div><div id="panelList" class="rpanellist"></div></div>
+</div>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/epub.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script>
+const PDF_WORKER=new URL('lib/pdf.worker.min.js',location.href).href;
+const SEED = [{"id": "1", "title": "Manufacturing Consent", "author": "Edward S. Herman; Noam Chomsky", "category": "Media, Education & Technology", "status": "want"}, {"id": "2", "title": "Pedagogy of the Oppressed", "author": "Paulo Freire", "category": "Media, Education & Technology", "status": "want"}, {"id": "3", "title": "The Age of Surveillance Capitalism", "author": "Shoshana Zuboff", "category": "Media, Education & Technology", "status": "want"}, {"id": "4", "title": "The Shallows", "author": "Nicholas Carr", "category": "Media, Education & Technology", "status": "want"}, {"id": "5", "title": "Amusing Ourselves to Death", "author": "Neil Postman", "category": "Media, Education & Technology", "status": "want"}, {"id": "6", "title": "The Society of the Spectacle", "author": "Guy Debord", "category": "Media, Education & Technology", "status": "want"}, {"id": "7", "title": "The Attention Merchants", "author": "Tim Wu", "category": "Media, Education & Technology", "status": "want"}, {"id": "8", "title": "Discipline and Punish", "author": "Michel Foucault", "category": "Media, Education & Technology", "status": "want"}, {"id": "9", "title": "Democracy Incorporated", "author": "Sheldon S. Wolin", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "10", "title": "Winner-Take-All Politics", "author": "Jacob S. Hacker; Paul Pierson", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "11", "title": "The Power Elite", "author": "C. Wright Mills", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "12", "title": "The End of Policing", "author": "Alex S. Vitale", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "13", "title": "Are Prisons Obsolete?", "author": "Angela Y. Davis", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "14", "title": "The New Jim Crow", "author": "Michelle Alexander", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "15", "title": "The Origins of Totalitarianism", "author": "Hannah Arendt", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "16", "title": "The Great Transformation", "author": "Karl Polanyi", "category": "Oligarchy, Institutions & Elite Power", "status": "want"}, {"id": "17", "title": "A History of Bombing", "author": "Sven Lindqvist", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "18", "title": "The Jakarta Method", "author": "Vincent Bevins", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "19", "title": "Killing Hope", "author": "William Blum", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "20", "title": "Late Victorian Holocausts", "author": "Mike Davis", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "21", "title": "Inglorious Empire", "author": "Shashi Tharoor", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "22", "title": "Time's Monster", "author": "Priya Satia", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "23", "title": "Orientalism", "author": "Edward Said", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "24", "title": "The Wretched of the Earth", "author": "Frantz Fanon", "category": "Empire, Warfare & Colonial History", "status": "want"}, {"id": "25", "title": "Prison Notebooks", "author": "Antonio Gramsci", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "26", "title": "If We Burn", "author": "Vincent Bevins", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "27", "title": "States and Social Revolutions", "author": "Theda Skocpol", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "28", "title": "The Conquest of Bread", "author": "Peter Kropotkin", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "29", "title": "The Dawn of Everything", "author": "David Graeber; David Wengrow", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "30", "title": "The Art of Not Being Governed", "author": "James C. Scott", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "31", "title": "Envisioning Real Utopias", "author": "Erik Olin Wright", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "32", "title": "Seeing Like a State", "author": "James C. Scott", "category": "Ideology, Revolutions & Alternative Societies", "status": "want"}, {"id": "33", "title": "Capital", "author": "Karl Marx", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "34", "title": "The Wealth of Nations", "author": "Adam Smith", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "35", "title": "The Road to Serfdom", "author": "Friedrich Hayek", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "36", "title": "Capitalism, Socialism and Democracy", "author": "Joseph Schumpeter", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "37", "title": "Why Nations Fail", "author": "Daron Acemoglu; James A. Robinson", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "38", "title": "23 Things They Don't Tell You About Capitalism", "author": "Ha-Joon Chang", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "39", "title": "Less Is More", "author": "Jason Hickel", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "40", "title": "Slow Down", "author": "Kohei Saito", "category": "Economics, Capitalism & Inequality", "status": "want"}, {"id": "41", "title": "On Liberty", "author": "John Stuart Mill", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "42", "title": "The Open Society and Its Enemies", "author": "Karl Popper", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "43", "title": "The Republic", "author": "Plato", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "44", "title": "Leviathan", "author": "Thomas Hobbes", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "45", "title": "The Social Contract", "author": "Jean-Jacques Rousseau", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "46", "title": "Justice: What's the Right Thing to Do?", "author": "Michael Sandel", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "47", "title": "The Prince", "author": "Niccolò Machiavelli", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "48", "title": "The Myth of Sisyphus", "author": "Albert Camus", "category": "Political Philosophy & Ethics", "status": "want"}, {"id": "49", "title": "The Age of Revolution", "author": "Eric Hobsbawm", "category": "History & Civilization", "status": "want"}, {"id": "50", "title": "Postwar", "author": "Tony Judt", "category": "History & Civilization", "status": "want"}, {"id": "51", "title": "The Black Jacobins", "author": "C. L. R. James", "category": "History & Civilization", "status": "want"}, {"id": "52", "title": "The Making of the English Working Class", "author": "E. P. Thompson", "category": "History & Civilization", "status": "want"}, {"id": "53", "title": "The Silk Roads", "author": "Peter Frankopan", "category": "History & Civilization", "status": "want"}, {"id": "54", "title": "A People's History of the United States", "author": "Howard Zinn", "category": "History & Civilization", "status": "want"}, {"id": "55", "title": "The Origins of Political Order", "author": "Francis Fukuyama", "category": "History & Civilization", "status": "want"}, {"id": "56", "title": "The Guns of August", "author": "Barbara W. Tuchman", "category": "History & Civilization", "status": "want"}, {"id": "57", "title": "1984", "author": "George Orwell", "category": "Literature & Fiction", "status": "want"}, {"id": "58", "title": "Fahrenheit 451", "author": "Ray Bradbury", "category": "Literature & Fiction", "status": "want"}, {"id": "59", "title": "Brave New World", "author": "Aldous Huxley", "category": "Literature & Fiction", "status": "want"}, {"id": "60", "title": "The Stranger", "author": "Albert Camus", "category": "Literature & Fiction", "status": "want"}, {"id": "61", "title": "The Metamorphosis", "author": "Franz Kafka", "category": "Literature & Fiction", "status": "want"}, {"id": "62", "title": "The Trial", "author": "Franz Kafka", "category": "Literature & Fiction", "status": "want"}, {"id": "63", "title": "Crime and Punishment", "author": "Fyodor Dostoevsky", "category": "Literature & Fiction", "status": "want"}, {"id": "64", "title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "category": "Literature & Fiction", "status": "want"}, {"id": "65", "title": "Notes from Underground", "author": "Fyodor Dostoevsky", "category": "Literature & Fiction", "status": "want"}, {"id": "66", "title": "The Plague", "author": "Albert Camus", "category": "Literature & Fiction", "status": "want"}, {"id": "67", "title": "Animal Farm", "author": "George Orwell", "category": "Literature & Fiction", "status": "want"}, {"id": "68", "title": "Lord of the Flies", "author": "William Golding", "category": "Literature & Fiction", "status": "want"}, {"id": "69", "title": "Siddhartha", "author": "Hermann Hesse", "category": "Literature & Fiction", "status": "want"}, {"id": "70", "title": "The Picture of Dorian Gray", "author": "Oscar Wilde", "category": "Literature & Fiction", "status": "want"}, {"id": "71", "title": "The Handmaid's Tale", "author": "Margaret Atwood", "category": "Literature & Fiction", "status": "want"}, {"id": "72", "title": "The Death of Ivan Ilyich", "author": "Leo Tolstoy", "category": "Literature & Fiction", "status": "want"}, {"id": "73", "title": "The Little Prince", "author": "Antoine de Saint-Exupéry", "category": "Literature & Fiction", "status": "want"}, {"id": "74", "title": "The Old Man and the Sea", "author": "Ernest Hemingway", "category": "Literature & Fiction", "status": "want"}, {"id": "75", "title": "We", "author": "Yevgeny Zamyatin", "category": "Literature & Fiction", "status": "want"}, {"id": "76", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "category": "Literature & Fiction", "status": "want"}, {"id": "77", "title": "The Gulag Archipelago", "author": "Aleksandr Solzhenitsyn", "category": "Additional Classics", "status": "want"}, {"id": "78", "title": "The Second Sex", "author": "Simone de Beauvoir", "category": "Additional Classics", "status": "want"}, {"id": "79", "title": "The Origin of the Family, Private Property and the State", "author": "Friedrich Engels", "category": "Additional Classics", "status": "want"}, {"id": "80", "title": "The Road to Wigan Pier", "author": "George Orwell", "category": "Additional Classics", "status": "want"}];
+const KEY='reading-room-library-v1';
+const categories=[...new Set(SEED.map(b=>b.category))];
+let library=loadLibrary(), activeStatus='all', editingId=null, modalDraft=null;
+function loadLibrary(){try{const x=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(x))return x;}catch(e){}return SEED.map((b,i)=>({...b,added:i}));}
+function persist(){localStorage.setItem(KEY,JSON.stringify(library));render();}
+const DB_NAME='reading-room-files',DB_STORE='books';
+function openFileDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function saveLocalFile(id,file){const db=await openFileDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(file,id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+async function getLocalFile(id){const db=await openFileDB();return new Promise((resolve,reject)=>{const r=db.transaction(DB_STORE).objectStore(DB_STORE).get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+async function removeLocalFile(id){const db=await openFileDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+let currentReaderBook=null, epubBook=null, epubRendition=null, currentObjectUrl=null, readerFont=Number(localStorage.getItem('rr-font'))||18, selectedCfi=null;
+let pdfDoc=null, pdfZoom=1, pdfPageNum=1, pdfRenderToken=0;
+let textPageNum=1, textPages=1, readerGen=0, readerMode='';
+const $=id=>document.getElementById(id);
+function readerMessage(message,link=''){readerMode='';$('readerBody').innerHTML=`<div class="readerhelp">${esc(message)}${link?`<p><a style="color:var(--gold)" href="${esc(link)}" target="_blank" rel="noopener">Open the book at its source ↗</a></p>`:''}</div>`;}
+function showReader(){$('reader').classList.add('show');document.body.style.overflow='hidden';}
+function teardownReader(){
+ readerGen++;readerMode='';
+ if(epubRendition){try{epubRendition.destroy();}catch(e){}epubRendition=null;}
+ if(epubBook){try{epubBook.destroy();}catch(e){}epubBook=null;}
+ if(pdfDoc){try{pdfDoc.destroy();}catch(e){}pdfDoc=null;}
+ if(currentObjectUrl){URL.revokeObjectURL(currentObjectUrl);currentObjectUrl=null;}
+ $('readerPanel').classList.remove('show');
+}
+function closeReader(){$('reader').classList.remove('show');document.body.style.overflow='';teardownReader();currentReaderBook=null;render();}
+$('readerClose').onclick=closeReader;
+function setReaderStatus(t){$('readerStatus').textContent=t;}
+function flash(t){const s=$('readerStatus'),old=s.textContent;s.textContent=t;clearTimeout(flash._t);flash._t=setTimeout(()=>updatePageUI(),1600);}
+function saveQuiet(){localStorage.setItem(KEY,JSON.stringify(library));}
+
+/* ---------- unified page API ---------- */
+function curPage(){if(readerMode==='pdf')return pdfPageNum;if(readerMode==='text')return textPageNum;
+ if(readerMode==='epub'&&epubBook?.locations.length()&&currentReaderBook?.cfi){return (epubBook.locations.locationFromCfi(currentReaderBook.cfi)||0)+1;}return 0;}
+function totalPages(){if(readerMode==='pdf')return pdfDoc?.numPages||0;if(readerMode==='text')return textPages;if(readerMode==='epub')return epubBook?.locations.length()||0;return 0;}
+function gotoPage(n){const t=totalPages();if(!t)return;n=Math.max(1,Math.min(t,Math.round(n)||1));
+ if(readerMode==='pdf'){pdfPageNum=n;renderPdf();}
+ else if(readerMode==='text'){textPageNum=n;layoutTextPage();}
+ else if(readerMode==='epub'){epubRendition.display(epubBook.locations.cfiFromLocation(n-1));}}
+function nextPage(){if(readerMode==='epub')epubRendition?.next();else gotoPage(curPage()+1);}
+function prevPage(){if(readerMode==='epub')epubRendition?.prev();else gotoPage(curPage()-1);}
+function updatePageUI(){
+ const b=currentReaderBook;if(!b)return;const p=curPage(),t=totalPages();
+ const inp=$('pageInput');if(document.activeElement!==inp)inp.value=p||'';inp.max=t||'';
+ $('pageTotal').textContent=t?'/ '+t:(readerMode==='epub'?'/ counting…':'/ –');
+ const pct=t>1?Math.round((p-1)/(t-1)*100):(b.progress||0);
+ if(t){b.progress=pct;b.page=p;b.pages=t;}
+ $('readerProgress').value=b.progress||0;setReaderStatus((b.progress||0)+'%');
+ const marked=(b.bookmarks||[]).some(m=>bookmarkPage(m)===p&&p);
+ $('readerBookmark').textContent=marked?'★':'☆';$('readerBookmark').classList.toggle('rbmark',marked);
+ saveQuiet();
+}
+$('pageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){gotoPage(Number(e.target.value));e.target.blur();}});
+$('pageInput').addEventListener('change',e=>gotoPage(Number(e.target.value)));
+$('pageInput').addEventListener('focus',e=>e.target.select());
+$('readerPrev').onclick=prevPage;$('readerNext').onclick=nextPage;
+$('readerProgress').addEventListener('change',e=>{const t=totalPages();if(t)gotoPage(1+Number(e.target.value)/100*(t-1));});
+document.addEventListener('keydown',e=>{if(!$('reader').classList.contains('show')||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();nextPage();}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prevPage();}if(e.key==='Escape')closeReader();});
+
+/* ---------- swipe + tap zones ---------- */
+function swipeHandlers(width){let sx=0,sy=0,st=0;return{
+ start(e){const t=e.changedTouches?.[0]||e;sx=t.clientX;sy=t.clientY;st=Date.now();},
+ end(e,{allowTap=true,canSwipe=()=>true}={}){const t=e.changedTouches?.[0]||e;const dx=t.clientX-sx,dy=t.clientY-sy,dt=Date.now()-st;
+  const sel=(e.view||window).getSelection?.();if(sel&&String(sel).length)return;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&dt<900&&canSwipe(dx)){dx<0?nextPage():prevPage();return;}
+  if(allowTap&&Math.abs(dx)<10&&Math.abs(dy)<10&&dt<400){const w=width(),x=t.clientX%w;if(x<w*.25)prevPage();else if(x>w*.75)nextPage();}}};}
+function bindSwipe(el,opts={}){const h=swipeHandlers(()=>el.clientWidth||window.innerWidth);
+ el.addEventListener('touchstart',e=>h.start(e),{passive:true});el.addEventListener('touchend',e=>h.end(e,opts),{passive:true});
+ el.addEventListener('mousedown',e=>h.start(e));el.addEventListener('mouseup',e=>h.end(e,opts));}
+
+/* ---------- open ---------- */
+async function readBook(id){
+ const b=library.find(x=>x.id===id);if(!b)return;
+ teardownReader();currentReaderBook=b;showReader();
+ $('readerTitle').textContent=b.title;$('readerProgress').value=b.progress||0;$('pageInput').value='';$('pageTotal').textContent='/ –';setReaderStatus('Opening…');
+ $('readerBody').innerHTML='<div class="readerhelp">Opening…</div>';
+ const isPdf=b.fileType==='pdf';$('readerHighlight').classList.toggle('hidden',isPdf||b.fileType==='text');
+ try{
+  if(b.fileId){
+   const file=await getLocalFile(b.fileId);if(!file)throw new Error('The saved file is missing. Use “Find online editions” in Details or import it again.');
+   if(isPdf||file.type==='application/pdf'){await openPdf(file,b);return;}
+   await openEpub(await file.arrayBuffer(),b);return;
+  }
+  if(b.downloadUrl){setReaderStatus('Downloading…');const bl=await fetchBlob(b.downloadUrl);try{await attachEdition(b.id,{source:b.source,sourceUrl:b.sourceUrl,format:b.fileType||'epub',url:b.downloadUrl});}catch(e){}
+   if(isPdf){await openPdf(bl,b);return;}await openEpub(await bl.arrayBuffer(),b);return;}
+  if(b.readUrl&&b.fileType==='text'){await openText(b.readUrl,b);return;}
+  if(b.readUrl){window.open(b.readUrl,'_blank','noopener');readerMessage('This edition is only available on its source website. It has been opened in a new tab.',b.readUrl);return;}
+  readerMessage('No readable edition is attached yet. Open Details → “Find online editions”, or import an EPUB / PDF.');
+ }catch(err){console.error(err);readerMessage(err.message||'This edition could not be opened.',b.sourceUrl||b.readUrl||b.downloadUrl||'');}
+}
+
+/* ---------- EPUB ---------- */
+async function openEpub(src,b){
+ if(!window.ePub||!window.JSZip)throw new Error('The EPUB reader library could not load.');
+ const gen=readerGen;readerMode='epub';
+ $('readerBody').innerHTML='<div id="epubView"></div>';
+ epubBook=typeof src==='string'?ePub(src,{openAs:'epub'}):ePub(src);
+ epubRendition=epubBook.renderTo('epubView',{width:'100%',height:'100%',spread:'none',flow:'paginated'});
+ epubRendition.themes.default({'body':{'font-family':'Georgia, serif','line-height':'1.65','color':'#29271f','background':'#f4efe4'},'p':{'text-align':'justify'}});
+ epubRendition.themes.fontSize(readerFont+'px');
+ const sw=swipeHandlers(()=>$('epubView').clientWidth);
+ epubRendition.on('touchstart',e=>sw.start(e));epubRendition.on('touchend',e=>sw.end(e));
+ epubRendition.on('mousedown',e=>sw.start(e));epubRendition.on('mouseup',e=>sw.end(e));
+ epubRendition.on('keydown',e=>{if(e.key==='ArrowRight')nextPage();if(e.key==='ArrowLeft')prevPage();});
+ epubRendition.on('relocated',loc=>{if(loc?.start?.cfi){b.cfi=loc.start.cfi;updatePageUI();}});
+ epubRendition.on('selected',cfi=>{selectedCfi=cfi;flash('Selected · tap ✎ to highlight');});
+ await epubRendition.display(b.cfi||undefined);
+ (b.highlights||[]).forEach(h=>{try{epubRendition.annotations.add('highlight',h.cfi,{},()=>{},'rr-highlight',{'fill':'#e6c65c','fill-opacity':'0.35','mix-blend-mode':'multiply'});}catch(e){}});
+ updatePageUI();
+ // Page numbers: ~1 screen of text per "page"; cached so they stay stable.
+ await epubBook.ready;if(gen!==readerGen)return;
+ const key='locs-'+b.id;let saved=null;try{saved=await getLocalFile(key);}catch(e){}
+ if(saved&&typeof saved==='string'){epubBook.locations.load(saved);}
+ else{setReaderStatus('Counting pages…');await epubBook.locations.generate(900);if(gen!==readerGen)return;try{await saveLocalFile(key,epubBook.locations.save());}catch(e){}}
+ if(gen===readerGen)updatePageUI();
+}
+async function epubSnippet(cfi){try{const r=await epubBook.getRange(cfi);return String(r||'').replace(/\s+/g,' ').trim().slice(0,70);}catch(e){return '';}}
+function epubChapter(cfi){try{const sec=epubBook.spine.get(cfi);const href=sec?.href||'';const find=items=>{for(const it of items||[]){if(href&&it.href&&it.href.split('#')[0].endsWith(href.split('/').pop()))return it.label.trim();const sub=find(it.subitems);if(sub)return sub;}return '';};return find(epubBook.navigation?.toc);}catch(e){return '';}}
+
+/* ---------- PDF (one page at a time, swipe to turn) ---------- */
+async function openPdf(src,b){
+ if(!window.pdfjsLib){if(src instanceof Blob){currentObjectUrl=URL.createObjectURL(src);src=currentObjectUrl;}readerMode='';$('readerBody').innerHTML=`<iframe title="${esc(b.title)}" src="${src}"></iframe>`;setReaderStatus('Browser PDF viewer');return;}
+ pdfjsLib.GlobalWorkerOptions.workerSrc=PDF_WORKER;
+ const params=src instanceof Blob?{data:new Uint8Array(await src.arrayBuffer())}:{url:src};
+ pdfDoc=await pdfjsLib.getDocument(params).promise;readerMode='pdf';
+ pdfPageNum=Math.min(b.pdfPage||b.page||1,pdfDoc.numPages);
+ $('readerBody').innerHTML='<div id="pdfStage"></div>';
+ const stage=$('pdfStage');
+ bindSwipe(stage,{canSwipe:dx=>{const max=stage.scrollWidth-stage.clientWidth;if(max<4)return true;return dx<0?stage.scrollLeft>=max-4:stage.scrollLeft<=4;},allowTap:true});
+ await renderPdf();
+}
+async function renderPdf(){
+ if(!pdfDoc||!currentReaderBook)return;const token=++pdfRenderToken,n=pdfPageNum;
+ const stage=$('pdfStage');if(!stage)return;
+ const page=await pdfDoc.getPage(n);if(token!==pdfRenderToken)return;
+ const base=page.getViewport({scale:1});
+ const fit=Math.min((stage.clientWidth-12)/base.width,(stage.clientHeight-12)/base.height);
+ const vp=page.getViewport({scale:fit*pdfZoom}),dpr=Math.min(window.devicePixelRatio||1,2.5);
+ const c=document.createElement('canvas');c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);c.style.width=Math.floor(vp.width)+'px';c.style.height=Math.floor(vp.height)+'px';
+ await page.render({canvasContext:c.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+ if(token!==pdfRenderToken)return;
+ stage.innerHTML='';stage.appendChild(c);stage.scrollTop=0;stage.scrollLeft=0;
+ currentReaderBook.pdfPage=n;updatePageUI();
+ if(n<pdfDoc.numPages)pdfDoc.getPage(n+1).catch(()=>{});
+}
+async function pdfSnippet(n){try{const p=await pdfDoc.getPage(n);const tc=await p.getTextContent();return tc.items.map(i=>i.str).join(' ').replace(/\s+/g,' ').trim().slice(0,70);}catch(e){return '';}}
+
+/* ---------- Plain text (paginated into columns) ---------- */
+async function openText(url,b){
+ const blob=await fetchBlob(url);const text=await blob.text();readerMode='text';
+ $('readerBody').innerHTML='<div id="textPage"><div id="textView"></div></div>';$('textView').textContent=text;
+ bindSwipe($('textPage'));
+ textPageNum=b.page||1;layoutTextPage(true);
+}
+function layoutTextPage(reflow){
+ const box=$('textPage'),tv=$('textView');if(!box||!tv)return;
+ const W=box.clientWidth;tv.style.fontSize=readerFont+'px';tv.style.columnWidth=(W-48)+'px';tv.style.width=W+'px';
+ if(reflow||!textPages)textPages=Math.max(1,Math.round((tv.scrollWidth+0)/W));
+ textPageNum=Math.max(1,Math.min(textPages,textPageNum));
+ tv.style.transform=`translateX(${-(textPageNum-1)*W}px)`;updatePageUI();
+}
+window.addEventListener('resize',()=>{if(readerMode==='pdf')renderPdf();if(readerMode==='text')layoutTextPage(true);});
+
+/* ---------- size ---------- */
+function changeSize(dir){
+ if(readerMode==='pdf'){pdfZoom=Math.max(1,Math.min(3,pdfZoom+dir*.25));renderPdf();return;}
+ readerFont=Math.max(12,Math.min(32,readerFont+dir*2));localStorage.setItem('rr-font',readerFont);
+ if(readerMode==='epub'){epubRendition?.themes.fontSize(readerFont+'px');}
+ if(readerMode==='text'){const f=(textPageNum-1)/Math.max(1,textPages-1);layoutTextPage(true);textPageNum=Math.round(f*(textPages-1))+1;layoutTextPage();}
+}
+$('readerSmaller').onclick=()=>changeSize(-1);$('readerLarger').onclick=()=>changeSize(1);
+$('readerHighlight').onclick=()=>{if(!currentReaderBook||!epubRendition||!selectedCfi){flash('Select some text first.');return;}currentReaderBook.highlights=currentReaderBook.highlights||[];if(!currentReaderBook.highlights.some(h=>h.cfi===selectedCfi)){currentReaderBook.highlights.push({cfi:selectedCfi});epubRendition.annotations.add('highlight',selectedCfi,{},()=>{},'rr-highlight',{'fill':'#e6c65c','fill-opacity':'0.35','mix-blend-mode':'multiply'});saveQuiet();}flash('Highlight saved.');};
+
+/* ---------- bookmarks ---------- */
+function bookmarkPage(m){if(m.page&&readerMode!=='epub')return m.page;if(m.cfi&&readerMode==='epub'&&epubBook?.locations.length())return (epubBook.locations.locationFromCfi(m.cfi)||0)+1;return m.pageNo||m.page||0;}
+$('readerBookmark').onclick=async()=>{
+ const b=currentReaderBook;if(!b||!readerMode)return;b.bookmarks=b.bookmarks||[];const p=curPage();
+ const existing=b.bookmarks.findIndex(m=>bookmarkPage(m)===p&&p);
+ if(existing>=0){b.bookmarks.splice(existing,1);updatePageUI();flash('Bookmark removed');renderPanel();return;}
+ const m={pageNo:p,created:Date.now()};
+ if(readerMode==='epub'){const loc=epubRendition.currentLocation();m.cfi=loc?.start?.cfi||b.cfi;m.chapter=epubChapter(m.cfi);m.snippet=await epubSnippet(m.cfi);}
+ else{m.page=p;if(readerMode==='pdf')m.snippet=await pdfSnippet(p);}
+ b.bookmarks.push(m);updatePageUI();flash('Bookmarked page '+(p||''));renderPanel();
+};
+let panelTab='marks';
+$('readerPanelBtn').onclick=()=>{$('readerPanel').classList.toggle('show');renderPanel();};
+$('panelClose').onclick=()=>$('readerPanel').classList.remove('show');
+document.querySelectorAll('[data-ptab]').forEach(t=>t.onclick=()=>{panelTab=t.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>x.classList.toggle('active',x===t));renderPanel();});
+function renderPanel(){
+ const list=$('panelList'),b=currentReaderBook;if(!b||!$('readerPanel').classList.contains('show'))return;
+ if(panelTab==='marks'){
+  const marks=(b.bookmarks||[]).map((m,i)=>({m,i,p:bookmarkPage(m)})).sort((x,y)=>(x.p||0)-(y.p||0));
+  list.innerHTML=marks.length?marks.map(({m,i,p})=>`<div class="pitem" data-mark="${i}"><div class="pt">Page ${p||'?'}${m.chapter?' · '+esc(m.chapter):''}<div class="pm">${esc(m.snippet||new Date(m.created||Date.now()).toLocaleDateString())}</div></div><button class="del" data-delmark="${i}" aria-label="Delete bookmark">✕</button></div>`).join('')
+   :'<div class="readerhelp">No bookmarks yet. Tap ☆ on any page to add one.</div>';
+ }else{
+  let toc=[];if(readerMode==='epub'){const flat=(items,d=0)=>(items||[]).forEach(it=>{toc.push({label:it.label.trim(),href:it.href,d});flat(it.subitems,d+1);});flat(epubBook?.navigation?.toc);}
+  if(readerMode==='pdf'&&pdfDoc){list.innerHTML='<div class="readerhelp">Loading outline…</div>';pdfDoc.getOutline().then(async ol=>{const items=[];const walk=async(arr,d)=>{for(const it of arr||[]){let pg=0;try{const dest=typeof it.dest==='string'?await pdfDoc.getDestination(it.dest):it.dest;if(dest)pg=(await pdfDoc.getPageIndex(dest[0]))+1;}catch(e){}items.push({label:it.title,page:pg,d});await walk(it.items,d+1);}};await walk(ol,0);
+    list.innerHTML=items.length?items.map(it=>`<div class="pitem" data-gopage="${it.page}" style="padding-left:${12+it.d*14}px"><div class="pt">${esc(it.label)}</div><span class="pm">${it.page||''}</span></div>`).join(''):'<div class="readerhelp">This PDF has no table of contents. Type a page number below instead.</div>';});return;}
+  list.innerHTML=toc.length?toc.map((t,i)=>`<div class="pitem" data-toc="${i}" style="padding-left:${12+t.d*14}px"><div class="pt">${esc(t.label)}</div></div>`).join(''):'<div class="readerhelp">No table of contents available.</div>';
+  list._toc=toc;
+ }
+}
+$('panelList').addEventListener('click',e=>{
+ const b=currentReaderBook;if(!b)return;
+ const del=e.target.closest('[data-delmark]');if(del){b.bookmarks.splice(Number(del.dataset.delmark),1);saveQuiet();updatePageUI();renderPanel();return;}
+ const mk=e.target.closest('[data-mark]');if(mk){const m=b.bookmarks[Number(mk.dataset.mark)];if(m.cfi&&readerMode==='epub')epubRendition.display(m.cfi);else gotoPage(bookmarkPage(m));$('readerPanel').classList.remove('show');return;}
+ const tc=e.target.closest('[data-toc]');if(tc){const t=$('panelList')._toc[Number(tc.dataset.toc)];epubRendition.display(t.href);$('readerPanel').classList.remove('show');return;}
+ const gp=e.target.closest('[data-gopage]');if(gp&&Number(gp.dataset.gopage)){gotoPage(Number(gp.dataset.gopage));$('readerPanel').classList.remove('show');}
+});
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function coverHtml(b){return b.cover?`<div class="cover"><img loading="lazy" src="${esc(b.cover)}" alt=""></div>`:`<div class="cover">${esc(b.title.slice(0,42))}</div>`;}
+function editionBadge(b){
+ if(b.editionStatus==='searching')return '<div class="edition-status">Searching archives…</div>';
+ if(b.editionStatus==='downloading')return '<div class="edition-status">Downloading edition…</div>';
+ if(b.fileId)return `<div class="edition-status found">✓ ${esc((b.fileType||'file').toUpperCase())} saved${b.source?' · '+esc(b.source):''}</div>`;
+ if(b.downloadUrl||b.editionStatus==='remote')return `<div class="edition-status" style="color:var(--red)" title="${esc(b.lastError||'')}">⚠ Found, download blocked · tap Read to retry</div>`;
+ if(b.readUrl)return `<div class="edition-status found">↗ ${b.fileType==='text'?'Plain text':'External'}${b.source?' · '+esc(b.source):''}</div>`;
+ if(b.editionStatus==='missing')return '<div class="edition-status missing">No free edition found</div>';
+ return '';
+}
+function render(){
+ document.getElementById('totalCount').textContent=library.length;
+ document.getElementById('wantCount').textContent=library.filter(b=>b.status==='want').length;
+ document.getElementById('readingCount').textContent=library.filter(b=>b.status==='reading').length;
+ document.getElementById('doneCount').textContent=library.filter(b=>b.status==='finished').length;
+ const q=document.getElementById('query').value.toLowerCase(), cat=document.getElementById('categoryFilter').value, sort=document.getElementById('sort').value;
+ let list=library.filter(b=>(activeStatus==='all'||b.status===activeStatus)&&(!cat||b.category===cat)&&(!q||(b.title+' '+b.author+' '+b.category).toLowerCase().includes(q)));
+ list.sort((a,b)=>sort==='author'?a.author.localeCompare(b.author):sort==='category'?a.category.localeCompare(b.category)||a.title.localeCompare(b.title):sort==='added'?(b.added||0)-(a.added||0):a.title.localeCompare(b.title));
+ document.getElementById('shelfTitle').textContent=({all:'All books',want:'Want to read',reading:'Currently reading',finished:'Finished'})[activeStatus];
+ document.getElementById('shownCount').textContent=list.length+' books';
+ const grid=document.getElementById('bookGrid');
+ grid.innerHTML=list.length?list.map(b=>`<article class="book">${coverHtml(b)}<div class="bookinfo"><div class="booktitle">${esc(b.title)}</div><div class="author">${esc(b.author)}</div><div class="category">${esc(b.category||'Custom')}${b.pages?` · p. ${b.page||1}/${b.pages}`:''}</div>${editionBadge(b)}<div class="bookactions">${(b.fileId||b.readUrl||b.downloadUrl)?`<button class="mini" data-read="${esc(b.id)}">Read</button>`:''}<button class="mini" data-edit="${esc(b.id)}">Details</button><button class="mini" data-cycle="${esc(b.id)}">${b.status==='want'?'Start':b.status==='reading'?'Finish':'Re-read'}</button></div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No books on this shelf yet. Search for a book below or add one yourself.</div>';
+}
+function setStatus(s){activeStatus=s;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.status===s));render();}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setStatus(t.dataset.status)));
+['query','categoryFilter','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+const cf=document.getElementById('categoryFilter');categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;cf.append(o);});
+document.getElementById('bookGrid').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-edit]')?.dataset.edit, cyc=e.target.closest('[data-cycle]')?.dataset.cycle, read=e.target.closest('[data-read]')?.dataset.read;
+ if(edit)openEdit(edit);if(read)readBook(read);
+ if(cyc){let b=library.find(x=>x.id===cyc);b.status=b.status==='want'?'reading':b.status==='reading'?'finished':'reading';persist();}
+});
+function openEdit(id){const b=library.find(x=>x.id===id);if(!b)return;editingId=id;modalDraft={...b};showModal(false);}
+function normalizeBookTitle(value=''){return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+/* ---------- Settings ---------- */
+const SETTINGS_KEY='reading-room-settings';
+let settings={gutenberg:true,archive:true,pdf:true,proxy:'',publicProxies:true};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}'));}catch(e){}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
+/* ---------- Downloading ---------- */
+const PUBLIC_PROXIES=['https://corsproxy.io/?url={url}','https://api.allorigins.win/raw?url={url}','https://api.codetabs.com/v1/proxy?quest={url}'];
+function proxyUrl(tpl,url){return tpl.includes('{url}')?tpl.replace('{url}',encodeURIComponent(url)):tpl+encodeURIComponent(url);}
+function proxyChain(){const l=[];if(settings.proxy)l.push(settings.proxy);if(settings.publicProxies)l.push(...PUBLIC_PROXIES);return l;}
+function proxied(url){return settings.proxy?proxyUrl(settings.proxy,url):'';}
+async function timedFetch(url,ms=30000){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,{signal:ac.signal,redirect:'follow'});}finally{clearTimeout(t);}}
+function altUrls(url){const m=String(url).match(/gutenberg\.org\/ebooks\/(\d+)\.epub/);if(!m)return [url];const id=m[1];return [url,`https://www.gutenberg.org/cache/epub/${id}/pg${id}-images.epub`,`https://www.gutenberg.org/cache/epub/${id}/pg${id}.epub`];}
+async function looksValid(blob,url){if(!blob||blob.size<500)return false;const head=new Uint8Array(await blob.slice(0,5).arrayBuffer());const sig=String.fromCharCode(...head);
+ if(/\.pdf(\?|$)/i.test(url)||/pdf/i.test(blob.type))return sig.startsWith('%PDF');if(/epub/i.test(url)||/epub|zip/i.test(blob.type))return sig.startsWith('PK');return true;}
+function nativeHttp(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.CapacitorHttp:null;}
+async function nativeGet(url,type){const r=await nativeHttp().request({url,method:'GET',responseType:type,connectTimeout:30000,readTimeout:120000,headers:{'User-Agent':'ReadingRoom/1.0 (Android)'}});if(r.status<200||r.status>=300)throw new Error('HTTP '+r.status);return r.data;}
+function b64ToBlob(b64){const bin=atob(String(b64).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u]);}
+async function fetchBlob(url){
+ const errors=[];
+ if(nativeHttp()){for(const u of altUrls(url)){try{const bl=b64ToBlob(await nativeGet(u,'blob'));if(await looksValid(bl,u))return bl;errors.push('invalid file');}catch(e){errors.push(e.message||'native download failed');}}}
+ for(const u of altUrls(url)){
+  try{const r=await timedFetch(u);if(r.ok){const bl=await r.blob();if(await looksValid(bl,u))return bl;errors.push('invalid file');}else errors.push('HTTP '+r.status);}catch(e){errors.push(e.name==='AbortError'?'timeout':'blocked (CORS)');}
+ }
+ for(const tpl of proxyChain()){
+  for(const u of altUrls(url).slice(0,2)){
+   try{const r=await timedFetch(proxyUrl(tpl,u),45000);if(r.ok){const bl=await r.blob();if(await looksValid(bl,u))return bl;errors.push(new URL(tpl.replace('{url}','')).host+': invalid/too large');}else errors.push(new URL(tpl.replace('{url}','')).host+': HTTP '+r.status);}catch(e){errors.push('proxy failed');}
+  }
+ }
+ throw new Error('Download failed – '+[...new Set(errors)].slice(0,4).join(', ')+'. Set your own proxy in ⚙ (see README), or open the source and import the file.');
+}
+async function getJSON(url){
+ if(nativeHttp()){try{const d=await nativeGet(url,'json');return typeof d==='string'?JSON.parse(d):d;}catch(e){}}
+ try{const r=await timedFetch(url,25000);if(r.ok)return await r.json();}catch(e){}
+ for(const tpl of proxyChain()){try{const r=await timedFetch(proxyUrl(tpl,url),25000);if(r.ok)return await r.json();}catch(e){}}
+ throw new Error('Catalogue unavailable');
+}
+/* ---------- Matching ---------- */
+function titleCore(t=''){return normalizeBookTitle(String(t).split(/\s*[:;(\[]|\s[-–—]\s|,\s*or\b/i)[0]);}
+function surnames(author=''){
+ return String(author).split(/[;&]|\band\b/i).map(a=>a.trim()).filter(Boolean).map(a=>{
+  if(a.includes(','))return normalizeBookTitle(a.split(',')[0]).split(' ').pop();
+  return normalizeBookTitle(a).split(' ').pop();
+ }).filter(x=>x&&x.length>1);
+}
+function scoreCandidate(book,candTitle,candAuthors){
+ const wantFull=normalizeBookTitle(book.title),wantCore=titleCore(book.title);
+ const gotFull=normalizeBookTitle(candTitle),gotCore=titleCore(candTitle);
+ let t=0;
+ if(gotFull===wantFull||gotCore===wantFull||gotCore===wantCore)t=1;
+ else if(wantCore.length>3&&(gotFull.startsWith(wantCore+' ')||gotCore.startsWith(wantCore+' ')))t=.75;
+ else if(wantCore.length>6&&gotFull.includes(wantCore))t=.55;
+ const want=surnames(book.author),got=normalizeBookTitle((candAuthors||[]).join(' ')).split(' ');
+ const authorKnown=want.length>0&&got.join('').length>0;
+ const a=authorKnown?(want.some(s=>got.includes(s))?1:0):.5;
+ return {title:t,author:a,score:t*2+a};
+}
+function isConfident(c){return c.match.title>=.75&&c.match.author>=.5;}
+/* ---------- Sources ---------- */
+async function gutenbergCandidates(book){
+ const data=await getJSON('https://gutendex.com/books/?search='+encodeURIComponent(book.title));
+ return (data.results||[]).map(r=>{
+  const authors=(r.authors||[]).map(a=>a.name||'');
+  const epub=r.formats?.['application/epub+zip'];
+  const text=r.formats?.['text/plain; charset=utf-8']||r.formats?.['text/plain; charset=us-ascii']||r.formats?.['text/plain'];
+  if(!epub&&!text)return null;
+  return {source:'Project Gutenberg',title:r.title,author:authors.join('; '),format:epub?'epub':'text',url:epub||text,
+   sourceUrl:`https://www.gutenberg.org/ebooks/${r.id}`,cover:r.formats?.['image/jpeg']||'',quality:3,lang:(r.languages||[]).join(','),
+   match:scoreCandidate(book,r.title,authors)};
+ }).filter(Boolean);
+}
+function iaQuery(book){
+ const words=titleCore(book.title).split(' ').filter(w=>w.length>1).slice(0,8);
+ let q=`title:(${words.join(' ')}) AND mediatype:texts AND NOT collection:(inlibrary OR printdisabled OR lendinglibrary OR internetarchivebooks)`;
+ const s=surnames(book.author)[0];if(s)q+=` AND creator:(${s})`;
+ return q;
+}
+async function iaSearch(q,rows=12){
+ const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=language&fl[]=downloads&sort[]=downloads+desc&rows='+rows+'&output=json';
+ const data=await getJSON(url);return data.response?.docs||[];
+}
+function iaFileUrl(id,name){return `https://archive.org/download/${encodeURIComponent(id)}/${name.split('/').map(encodeURIComponent).join('/')}`;}
+async function iaBestFile(id){
+ const meta=await getJSON('https://archive.org/metadata/'+encodeURIComponent(id));
+ const m=meta.metadata||{};
+ if(meta.is_dark||String(m['access-restricted-item'])==='true')return null;
+ const files=(meta.files||[]).filter(f=>!f.private&&f.name&&!/_lcp\.|_encrypted|\.lcpdf$/i.test(f.name));
+ const pick=(pred)=>files.filter(pred).sort((a,b)=>(Number(a.size)||0)-(Number(b.size)||0))[0];
+ const epubOrig=pick(f=>/\.epub$/i.test(f.name)&&f.source==='original');
+ const pdf=pick(f=>/\.pdf$/i.test(f.name)&&(f.format==='Text PDF'||f.source==='original'))||pick(f=>/\.pdf$/i.test(f.name));
+ const epubDer=pick(f=>/\.epub$/i.test(f.name));
+ let f=null,format='';
+ if(epubOrig){f=epubOrig;format='epub';}
+ else if(pdf&&settings.pdf){f=pdf;format='pdf';}
+ else if(epubDer){f=epubDer;format='epub';}
+ if(!f)return null;
+ return {format,url:iaFileUrl(id,f.name),size:Number(f.size)||0,ocrEpub:f===epubDer,cover:`https://archive.org/services/img/${encodeURIComponent(id)}`};
+}
+async function archiveCandidates(book,{limit=4,query}={}){
+ const docs=await iaSearch(query||iaQuery(book),12);
+ const scored=docs.map(d=>{const authors=[].concat(d.creator||[]);const title=[].concat(d.title||'')[0];return {d,title,authors,match:query?{title:1,author:1,score:3}:scoreCandidate(book,title,authors)};})
+  .filter(x=>query||x.match.title>0).sort((a,b)=>b.match.score-a.match.score).slice(0,limit);
+ const out=[];
+ for(const x of scored){
+  try{const f=await iaBestFile(x.d.identifier);if(!f)continue;
+   out.push({source:'Internet Archive',title:x.title,author:x.authors.join('; '),format:f.format,url:f.url,size:f.size,
+    sourceUrl:'https://archive.org/details/'+x.d.identifier,cover:f.cover,quality:f.format==='epub'&&!f.ocrEpub?2:1,
+    lang:[].concat(x.d.language||[]).join(','),match:x.match,note:f.ocrEpub?'auto-generated EPUB (OCR)':''});
+  }catch(e){}
+ }
+ return out;
+}
+async function findEditionCandidates(book){
+ const jobs=[];
+ if(settings.gutenberg)jobs.push(gutenbergCandidates(book).catch(()=>[]));
+ if(settings.archive)jobs.push(archiveCandidates(book).catch(()=>[]));
+ const all=(await Promise.all(jobs)).flat();
+ const rank={epub:2,pdf:1,text:0};
+ return all.sort((a,b)=>b.match.score-a.match.score||b.quality-a.quality||rank[b.format]-rank[a.format]);
+}
+/* ---------- Attaching ---------- */
+async function attachEdition(bookId,cand){
+ const book=library.find(x=>x.id===bookId);if(!book)throw new Error('Book not found');
+ removeLocalFile('locs-'+book.id).catch(()=>{});(book.bookmarks||[]).length&&(book.bookmarks=[]);
+ const common={source:cand.source,sourceUrl:cand.sourceUrl,fileType:cand.format,cfi:undefined,pdfPage:undefined,textScroll:undefined,progress:0};
+ if(!book.cover&&cand.cover)book.cover=cand.cover;
+ if(cand.format==='text'){Object.assign(book,common,{readUrl:cand.url,downloadUrl:'',fileId:undefined,editionStatus:'found',editionCheckedAt:Date.now()});persist();return book;}
+ book.editionStatus='downloading';persist();
+ try{
+  const blob=await fetchBlob(cand.url);
+  const type=cand.format==='pdf'?'application/pdf':'application/epub+zip';
+  const fileId='auto-'+book.id;
+  await saveLocalFile(fileId,new File([blob],`${book.title}.${cand.format}`,{type}));
+  Object.assign(book,common,{fileId,fileName:`${book.title}.${cand.format}`,downloadUrl:'',readUrl:'',editionStatus:'found',editionCheckedAt:Date.now()});
+ }catch(err){
+  // Keep the remote link; the reader will try to stream it directly.
+  Object.assign(book,common,{fileId:undefined,downloadUrl:cand.url,readUrl:'',editionStatus:'remote',editionCheckedAt:Date.now(),lastError:err.message});
+  persist();throw err;
+ }
+ persist();return book;
+}
+async function findLegalEdition(bookId,{force=false}={}){
+ const book=library.find(x=>x.id===bookId);
+ if(!book||book.fileId||(!force&&book.editionCheckedAt))return;
+ book.editionStatus='searching';persist();
+ try{
+  const cands=(await findEditionCandidates(book)).filter(isConfident);
+  if(!cands.length){book.editionStatus=book.readUrl||book.downloadUrl?'found':'missing';book.editionCheckedAt=Date.now();persist();return;}
+  let lastErr='';const order=[...cands.filter(c=>c.source!=='Project Gutenberg').slice(0,3),...cands.filter(c=>c.source==='Project Gutenberg').slice(0,1)].sort((a,b)=>cands.indexOf(a)-cands.indexOf(b));
+  for(const c of order){try{await attachEdition(bookId,c);book.lastError='';persist();return;}catch(e){lastErr=e.message;}}
+  book.lastError=lastErr;persist();
+ }catch(error){book.editionStatus='';book.editionCheckedAt=0;persist();}
+}
+let scanning=false;
+async function scanLibraryForEditions({retryMissing=false}={}){
+ if(scanning)return;scanning=true;
+ const pending=library.filter(b=>!b.fileId&&b.title&&b.editionStatus!=='searching'&&(retryMissing||!b.editionCheckedAt));
+ const st=$('scanStatus');let done=0;
+ const tick=()=>{st.textContent=pending.length?(done<pending.length?`Searching archives… ${done}/${pending.length}`:`Done · ${library.filter(b=>b.fileId).length} of ${library.length} books readable in the app`):'';};
+ tick();let next=0;
+ const workers=Array.from({length:2},async()=>{while(next<pending.length){const book=pending[next++];await findLegalEdition(book.id,{force:retryMissing});done++;tick();}});
+ await Promise.all(workers);scanning=false;
+}
+$('scanBtn').onclick=()=>scanLibraryForEditions({retryMissing:true});
+/* ---------- Manual edition picker (Details) ---------- */
+function fmtSize(n){if(!n)return '';return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';}
+function candHtml(c,i){return `<div class="cand"><div class="ct"><span class="fmt">${esc(c.format.toUpperCase())}</span>${esc(c.title||'Untitled')}<div class="cm">${esc(c.author||'Unknown')} · ${esc(c.source)}${c.lang?' · '+esc(c.lang):''}${c.size?' · '+fmtSize(c.size):''}${c.note?' · '+esc(c.note):''}${isConfident(c)?' · ✓ good match':''}</div></div><button class="mini" data-attach="${i}">Attach</button> <a class="mini" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">↗</a></div>`;}
+async function showEditionPicker(bookId,box){
+ const book=library.find(x=>x.id===bookId);if(!book)return;
+ box.innerHTML='<div class="sub">Searching Project Gutenberg and the Internet Archive…</div>';
+ let cands=[];
+ try{cands=(await findEditionCandidates(book)).filter(c=>c.match.title>0||c.match.author>=1);
+  if(settings.archive&&cands.length<3){const loose=await archiveCandidates(book,{limit:5,query:`(${normalizeBookTitle(book.title)}) AND mediatype:texts AND NOT collection:(inlibrary OR printdisabled OR lendinglibrary)`}).catch(()=>[]);loose.forEach(l=>{l.match=scoreCandidate(book,l.title,[l.author]);if(!cands.some(c=>c.url===l.url))cands.push(l);});}
+ }catch(e){}
+ if(!cands.length){box.innerHTML='<div class="sub">No downloadable edition found in the enabled archives. You can still import your own EPUB / PDF.</div>';return;}
+ box.innerHTML=`<div class="cands">${cands.slice(0,12).map(candHtml).join('')}</div>`;
+ box.onclick=async e=>{const i=e.target.closest('[data-attach]')?.dataset.attach;if(i===undefined)return;const btn=e.target;btn.disabled=true;btn.textContent='Downloading…';
+  try{const b=await attachEdition(bookId,cands[Number(i)]);Object.assign(modalDraft,b);btn.textContent='✓ Attached';box.insertAdjacentHTML('afterbegin','<div class="sub" style="color:var(--green)">Attached. Tap Save, then Read.</div>');}
+  catch(err){btn.textContent='Failed';box.insertAdjacentHTML('afterbegin',`<div class="sub" style="color:var(--red)">${esc(err.message)}</div>`);Object.assign(modalDraft,library.find(x=>x.id===bookId)||{});}};
+}
+/* ---------- Settings dialog ---------- */
+$('settingsBtn').onclick=()=>{$('sGutenberg').checked=settings.gutenberg;$('sArchive').checked=settings.archive;$('sPdf').checked=settings.pdf;$('sProxy').value=settings.proxy||'';$('sPublic').checked=settings.publicProxies!==false;$('settingsModal').classList.add('show');};
+$('closeSettings').onclick=()=>$('settingsModal').classList.remove('show');
+$('settingsModal').addEventListener('click',e=>{if(e.target.id==='settingsModal')$('settingsModal').classList.remove('show');});
+$('saveSettings').onclick=()=>{settings.gutenberg=$('sGutenberg').checked;settings.archive=$('sArchive').checked;settings.pdf=$('sPdf').checked;settings.proxy=$('sProxy').value.trim();settings.publicProxies=$('sPublic').checked;saveSettings();$('settingsModal').classList.remove('show');};
+$('testConn').onclick=async()=>{const out=$('testOut');const prev={...settings};settings.proxy=$('sProxy').value.trim();settings.publicProxies=$('sPublic').checked;
+ const tests=[['Gutenberg catalogue (gutendex)','https://gutendex.com/books/?search=leviathan','json'],['Gutenberg EPUB download','https://www.gutenberg.org/ebooks/3207.epub3.images','raw'],['Internet Archive search','https://archive.org/advancedsearch.php?q=leviathan&fl[]=identifier&rows=1&output=json','json'],['Internet Archive download','','ia']];
+ out.textContent='Testing…';const lines=[];
+ for(let [name,url,kind] of tests){if(kind==='ia'){try{const docs=await iaSearch('hobbes leviathan AND mediatype:texts AND NOT collection:(inlibrary OR printdisabled OR lendinglibrary)',5);for(const d of docs){const f=await iaBestFile(d.identifier).catch(()=>null);if(f){url=f.url;break;}}}catch(e){}if(!url){lines.push(name+': could not pick a test file');continue;}kind='raw';}
+ let direct='✗';try{const r=await timedFetch(url,20000);direct=r.ok?'✓':'HTTP '+r.status;}catch(e){direct=e.name==='AbortError'?'timeout':'✗ blocked';}
+  let via='';if(direct!=='✓'&&proxyChain().length){via=' · via proxy: ✗';try{if(kind==='json')await getJSON(url);else await fetchBlob(url);via=' · via proxy: ✓';}catch(e){}}
+  lines.push(`${name}: ${direct}${via}`);out.textContent=lines.join('\n');}
+ Object.assign(settings,prev);};
+$('rescanAll').onclick=()=>{$('saveSettings').click();scanLibraryForEditions({retryMissing:true});};
+function openNew(book={}){editingId=null;modalDraft={id:'custom-'+Date.now(),title:book.title||'',author:book.author||'',category:book.category||'Custom additions',status:'want',notes:'',cover:book.cover||'',source:book.source||'',sourceUrl:book.sourceUrl||'',readUrl:book.readUrl||'',downloadUrl:book.downloadUrl||'',fileType:book.fileType||'',added:Date.now()};showModal(true);}
+function showModal(isNew){
+ document.getElementById('modalTitle').textContent=isNew?'Add to your library':'Book details';
+ document.getElementById('modalBody').innerHTML=`
+ <div class="field"><label>Title</label><input id="fTitle" value="${esc(modalDraft.title)}"></div>
+ <div class="field"><label>Author</label><input id="fAuthor" value="${esc(modalDraft.author)}"></div>
+ <div class="field"><label>Subject</label><input id="fCategory" value="${esc(modalDraft.category)}"></div>
+ <div class="field"><label>Reading status</label><select id="fStatus"><option value="want">Want to read</option><option value="reading">Currently reading</option><option value="finished">Finished</option></select></div>
+ <div class="field"><label>Notes / thoughts</label><textarea id="fNotes" placeholder="Quotes, questions, reflections…">${esc(modalDraft.notes||'')}</textarea></div>
+ ${!isNew?`<div class="field"><label>Reading file</label><button class="btn" id="attachFile">${modalDraft.fileId?'Replace EPUB / PDF':'Attach EPUB / PDF'}</button><div class="sub">${modalDraft.fileId?`Saved: ${esc(modalDraft.fileName||modalDraft.fileType||'file')}${modalDraft.source?' from '+esc(modalDraft.source):''}. `:''}Files are stored privately in this browser on this device.</div></div><div class="field"><label>Online editions</label><button class="btn" id="findEditions">🔎 Find online editions</button><div id="editionBox">${modalDraft.lastError?`<div class="sub" style="color:var(--red)">Last attempt: ${esc(modalDraft.lastError)}</div>`:''}</div></div>${modalDraft.sourceUrl?`<div class="field"><label>Edition source</label><a href="${esc(modalDraft.sourceUrl)}" target="_blank" rel="noopener" style="color:var(--gold)">Open source ↗</a></div>`:''}<button class="btn" id="deleteBook" style="color:var(--red)">Remove from library</button>`:''}`;
+ document.getElementById('fStatus').value=modalDraft.status||'want';
+ if(!isNew){document.getElementById('deleteBook').onclick=()=>{if(confirm('Remove this book from your library?')){library=library.filter(x=>x.id!==editingId);persist();closeModal();}};document.getElementById('attachFile').onclick=()=>{const picker=document.getElementById('filePicker');picker.onchange=async()=>{const f=picker.files[0];if(!f)return;const ext=f.name.toLowerCase().split('.').pop();if(!['epub','pdf'].includes(ext)){alert('Please choose an EPUB or PDF file.');return;}const fileId='local-'+editingId;await saveLocalFile(fileId,f);removeLocalFile('locs-'+editingId).catch(()=>{});modalDraft.cfi=undefined;modalDraft.pdfPage=undefined;modalDraft.page=undefined;modalDraft.bookmarks=[];modalDraft.fileId=fileId;modalDraft.fileType=ext;modalDraft.fileName=f.name;showModal(false);};picker.click();};document.getElementById('findEditions').onclick=()=>showEditionPicker(editingId,document.getElementById('editionBox'));}
+ document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+document.getElementById('closeModal').onclick=closeModal;
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+document.getElementById('saveBook').onclick=()=>{
+ const title=document.getElementById('fTitle').value.trim(),author=document.getElementById('fAuthor').value.trim();
+ if(!title){alert('Please enter a title.');return;}
+ Object.assign(modalDraft,{title,author,category:document.getElementById('fCategory').value.trim()||'Custom additions',status:document.getElementById('fStatus').value,notes:document.getElementById('fNotes').value});
+ if(editingId){library=library.map(b=>b.id===editingId?modalDraft:b);}else{if(library.some(b=>b.title.toLowerCase()===title.toLowerCase()&&b.author.toLowerCase()===author.toLowerCase())){alert('That book is already in your library.');return;}library.unshift(modalDraft);}
+ const savedId=modalDraft.id;persist();closeModal();const sb=library.find(b=>b.id===savedId);
+ if(sb&&!sb.fileId){if(sb.downloadUrl&&(sb.fileType==='epub'||sb.fileType==='pdf'))attachEdition(savedId,{source:sb.source,sourceUrl:sb.sourceUrl,format:sb.fileType,url:sb.downloadUrl,cover:sb.cover}).catch(()=>{});else if(!sb.editionCheckedAt)findLegalEdition(savedId);}
+};
+document.getElementById('addManual').onclick=()=>openNew();
+async function discover(){
+ const q=document.getElementById('discoverQuery').value.trim();if(!q)return;
+ const msg=document.getElementById('searchMessage'),out=document.getElementById('searchResults');
+ msg.textContent='Searching Open Library…';out.classList.remove('hidden');out.innerHTML='';
+ try{
+  const url='https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit=12';
+  const data=await getJSON(url);
+  const docs=data.docs||[];msg.textContent=docs.length?`Found ${data.numFound.toLocaleString()} results. Showing the first ${docs.length}.`:'No results found. Try a different title or author.';
+  out.innerHTML=docs.map((d,i)=>{const title=d.title||'Untitled',author=(d.author_name||['Unknown author']).slice(0,2).join(', '),key=d.key||title+'-'+i,cover=d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':'';
+   const exists=library.some(b=>b.title.toLowerCase()===title.toLowerCase()&&b.author.toLowerCase()===author.toLowerCase());
+   return `<div class="result">${cover?`<div class="cover"><img loading="lazy" src="${cover}" alt=""></div>`:`<div class="cover">Book</div>`}<div style="flex:1;min-width:0"><div class="booktitle">${esc(title)}</div><div class="author">${esc(author)}${d.first_publish_year?' · '+d.first_publish_year:''}</div><button class="mini" style="margin-top:7px" data-addsearch="${i}" ${exists?'disabled':''}>${exists?'Already added':'＋ Add to library'}</button></div></div>`;
+  }).join('');
+  out._docs=docs;
+ }catch(e){msg.textContent='Could not reach Open Library. Check your connection and try again.';}
+}
+document.getElementById('discoverBtn').onclick=discover;
+async function searchGutenberg(){const q=document.getElementById('discoverQuery').value.trim();if(!q)return;const msg=document.getElementById('searchMessage'),out=document.getElementById('searchResults');msg.textContent='Searching free public-domain editions…';out.classList.remove('hidden');out.innerHTML='';try{const r=await fetch('https://gutendex.com/books/?search='+encodeURIComponent(q));if(!r.ok)throw new Error();const data=await r.json(),books=data.results||[];msg.textContent=books.length?`Found ${data.count} Project Gutenberg books. Showing ${books.length}.`:'No matching free editions found.';out.innerHTML=books.map((b,i)=>{const title=b.title||'Untitled',author=(b.authors||[]).map(a=>a.name).join(', ')||'Unknown author',epub=b.formats?.['application/epub+zip'],plain=b.formats?.['text/plain; charset=utf-8']||b.formats?.['text/plain'];const cover=b.formats?.['image/jpeg'];const exists=library.some(x=>x.title.toLowerCase()===title.toLowerCase()&&x.author.toLowerCase()===author.toLowerCase());return `<div class="result">${cover?`<div class="cover"><img loading="lazy" src="${esc(cover)}" alt=""></div>`:'<div class="cover">Free<br>edition</div>'}<div style="flex:1;min-width:0"><div class="booktitle">${esc(title)}</div><div class="author">${esc(author)} · Project Gutenberg</div><div class="sourcepill">Public domain edition</div><div style="margin-top:7px"><button class="mini" data-addgut="${i}" ${exists?'disabled':''}>${exists?'Already added':'＋ Add to library'}</button>${!epub&&!plain?` <a class="mini" href="https://www.gutenberg.org/ebooks/${b.id}" target="_blank" rel="noopener">View source ↗</a>`:''}</div></div></div>`;}).join('');out._gut=books;}catch(e){msg.textContent='Could not reach Gutendex / Project Gutenberg. Check your connection and try again.';}}
+document.getElementById('gutenbergBtn').onclick=searchGutenberg;
+async function searchArchive(){const q=document.getElementById('discoverQuery').value.trim();if(!q)return;const msg=document.getElementById('searchMessage'),out=document.getElementById('searchResults');msg.textContent='Searching the Internet Archive for downloadable books…';out.classList.remove('hidden');out.innerHTML='';
+ try{const cands=await archiveCandidates({title:q,author:''},{limit:10,query:`(${normalizeBookTitle(q)}) AND mediatype:texts AND NOT collection:(inlibrary OR printdisabled OR lendinglibrary)`});
+  msg.textContent=cands.length?`Found ${cands.length} freely downloadable items on the Internet Archive.`:'No freely downloadable items found. Try other words.';
+  out.innerHTML=cands.map((c,i)=>{const exists=library.some(x=>x.title.toLowerCase()===String(c.title).toLowerCase());return `<div class="result"><div class="cover"><img loading="lazy" src="${esc(c.cover)}" alt=""></div><div style="flex:1;min-width:0"><div class="booktitle">${esc(c.title)}</div><div class="author">${esc(c.author||'Unknown')} · Internet Archive${c.size?' · '+fmtSize(c.size):''}</div><div class="sourcepill">${esc(c.format.toUpperCase())}${c.note?' · '+esc(c.note):''}</div><div style="margin-top:7px"><button class="mini" data-addia="${i}" ${exists?'disabled':''}>${exists?'Already added':'＋ Add to library'}</button> <a class="mini" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">View ↗</a></div></div></div>`;}).join('');out._ia=cands;}
+ catch(e){msg.textContent='Could not reach the Internet Archive. Check your connection and try again.';}}
+document.getElementById('archiveBtn').onclick=searchArchive;
+document.getElementById('searchResults').addEventListener('click',e=>{const i=e.target.closest('[data-addia]')?.dataset.addia;if(i===undefined)return;const c=document.getElementById('searchResults')._ia?.[Number(i)];if(!c)return;openNew({title:c.title,author:c.author,category:'Internet Archive',cover:c.cover,source:'Internet Archive',sourceUrl:c.sourceUrl,downloadUrl:c.url,fileType:c.format});});
+document.getElementById('searchResults').addEventListener('click',e=>{const i=e.target.closest('[data-addgut]')?.dataset.addgut;if(i===undefined)return;const b=document.getElementById('searchResults')._gut?.[Number(i)];if(!b)return;const title=b.title||'Untitled',author=(b.authors||[]).map(a=>a.name).join(', ')||'Unknown author';if(library.some(x=>x.title.toLowerCase()===title.toLowerCase()&&x.author.toLowerCase()===author.toLowerCase()))return;const epub=b.formats?.['application/epub+zip'],plain=b.formats?.['text/plain; charset=utf-8']||b.formats?.['text/plain'];openNew({title,author,category:'Public-domain literature',cover:b.formats?.['image/jpeg']||'',source:'Project Gutenberg',sourceUrl:`https://www.gutenberg.org/ebooks/${b.id}`,readUrl:epub?'':(plain||`https://www.gutenberg.org/ebooks/${b.id}.html.images`),downloadUrl:epub||'',fileType:epub?'epub':(plain?'text':'')});});
+document.getElementById('importBook').onclick=()=>{const picker=document.getElementById('filePicker');picker.onchange=async()=>{const f=picker.files[0];if(!f)return;const ext=f.name.toLowerCase().split('.').pop();if(!['epub','pdf'].includes(ext)){alert('Please choose an EPUB or PDF file.');return;}const title=f.name.replace(/\.(epub|pdf)$/i,'');const id='import-'+Date.now(),fileId='local-'+id;try{await saveLocalFile(fileId,f);library.unshift({id,title,author:'',category:'Imported books',status:'want',fileId,fileType:ext,fileName:f.name,added:Date.now(),progress:0});persist();}catch(err){alert('Could not save this file. Your browser may be out of storage.');}};picker.click();};
+document.getElementById('discoverQuery').addEventListener('keydown',e=>{if(e.key==='Enter')discover();});
+document.getElementById('searchResults').addEventListener('click',e=>{
+ const i=e.target.closest('[data-addsearch]')?.dataset.addsearch;if(i===undefined)return;
+ const d=document.getElementById('searchResults')._docs?.[Number(i)];if(!d)return;
+ const title=d.title||'Untitled',author=(d.author_name||['Unknown author']).slice(0,2).join(', ');
+ if(library.some(b=>b.title.toLowerCase()===title.toLowerCase()&&b.author.toLowerCase()===author.toLowerCase()))return;
+ const ia=(d.ia||[])[0]||'';openNew({title,author,cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':'',source:'Open Library',sourceUrl:'https://openlibrary.org'+(d.key||''),readUrl:(d.ebook_access==='public'&&ia)?'https://archive.org/details/'+ia:''});
+});
+render();
+// One-time backfill for every existing shelf entry. Older versions could mark a
+// title as checked even when the strict combined search missed a valid edition.
+const EDITION_BACKFILL_VERSION='4';
+if(localStorage.getItem('reading-room-edition-backfill')!==EDITION_BACKFILL_VERSION){
+ library.forEach(b=>{if(!b.fileId){delete b.editionCheckedAt;if(['missing','searching','downloading','remote'].includes(b.editionStatus))delete b.editionStatus;}});
+ localStorage.setItem('reading-room-edition-backfill',EDITION_BACKFILL_VERSION);
+ localStorage.setItem(KEY,JSON.stringify(library));
+}
+library.forEach(b=>{if(b.editionStatus==='searching'||b.editionStatus==='downloading'){b.editionStatus='';delete b.editionCheckedAt;}});saveQuiet();
+scanLibraryForEditions();
+if(window.Capacitor?.isNativePlatform?.()){const App=window.Capacitor.Plugins?.App;App?.addListener?.('backButton',()=>{
+ if($('readerPanel').classList.contains('show'))$('readerPanel').classList.remove('show');
+ else if($('reader').classList.contains('show'))closeReader();
+ else if($('modal').classList.contains('show'))closeModal();
+ else if($('settingsModal').classList.contains('show'))$('settingsModal').classList.remove('show');
+ else App.exitApp();});}
+else if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
